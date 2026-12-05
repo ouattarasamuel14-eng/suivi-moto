@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi Moto – Entrées & Sorties</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mu:#6b6a64;--bd:#e3e1da;--in:#1a7f4b;--out:#c0392b;--ac:#e8890c;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151512;--card:#201f1b;--tx:#f1efe8;--mu:#a09e95;--bd:#34322c;--in:#4cc98a;--out:#ff7b6b;--ac:#f5a623;--on:#151512;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#151512;--card:#201f1b;--tx:#f1efe8;--mu:#a09e95;--bd:#34322c;--in:#4cc98a;--out:#ff7b6b;--ac:#f5a623;--on:#151512;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:640px;margin:0 auto;padding:12px 14px 40px}
+h1{font-size:1.25rem;margin:6px 0}h2{font-size:1rem;margin:0 0 8px}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.top select{width:auto;max-width:50%}
+.nav{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding-bottom:4px}
+.nav button{flex:none;background:var(--bd);color:var(--tx);padding:9px 12px;font-size:.9rem}
+.nav button.on{background:var(--ac);color:var(--on)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k{font-size:.78rem;color:var(--mu)}.v{font-size:1.2rem;font-weight:700}
+.in{color:var(--in)}.out{color:var(--out)}
+.big{grid-column:1/-1;text-align:center}.big .v{font-size:1.8rem}
+.bar{height:10px;background:var(--bd);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--ac)}
+label{display:block;font-size:.8rem;color:var(--mu);margin:8px 0 3px}
+input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-size:1rem;font-family:inherit}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+button{padding:12px;border:0;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;background:var(--ac);color:var(--on)}
+button.sec{background:var(--bd);color:var(--tx)}button.full{width:100%;margin-top:12px}
+.tabs{display:flex;gap:8px}.tabs button{flex:1;background:var(--bd);color:var(--tx)}
+.tabs .on.e{background:var(--in);color:var(--on)}.tabs .on.s{background:var(--out);color:var(--on)}
+.item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--bd);gap:8px;cursor:pointer}
+.item:first-of-type{border-top:0}.item small{color:var(--mu);display:block}
+.x{background:none;color:var(--mu);padding:4px 8px}
+.empty{color:var(--mu);text-align:center;padding:12px}
+.al{background:rgba(232,137,12,.15);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:.92rem}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal button{padding:6px 2px;font-size:.72rem;background:var(--bg);color:var(--tx);border:1px solid var(--bd);font-weight:500}
+.cal b{display:block;font-size:1.1rem}
+.cats{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:.92rem}
+.mb{display:flex;align-items:flex-end;gap:6px;height:110px;margin-top:8px}
+.mb div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.65rem;color:var(--mu)}
+.mb span{display:flex;gap:2px;align-items:flex-end;height:80px;width:100%}
+.mb i{flex:1;border-radius:3px 3px 0 0;min-height:2px}
+.note{font-size:.78rem;color:var(--mu);margin-top:8px}
+#lock{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;padding:30px}
+#lock input{max-width:220px;text-align:center}
+</style>
+</head>
+<body>
+<div id="lock" hidden><h1>🔒 Suivi moto</h1><input id="lpin" type="password" inputmode="numeric" placeholder="Code secret"><button id="unl">Ouvrir</button></div>
+<main>
+<div class="top"><h1>🏍️ Suivi de ma moto</h1><select id="bsel"></select></div>
+<div class="nav" id="nav"></div>
+
+<section id="s-home">
+ <div id="alerts"></div>
+ <div class="card grid">
+  <div class="big"><div class="k">Bénéfice net (entrées − dépenses)</div><div class="v" id="net"></div></div>
+  <div><div class="k">Total reçu</div><div class="v in" id="tin"></div></div>
+  <div><div class="k">Total dépenses</div><div class="v out" id="tout"></div></div>
+ </div>
+ <div class="card"><h2>Cette semaine (lun → dim)</h2>
+  <div class="row"><div><div class="k">Objectif</div><div class="v" id="wg"></div></div><div><div class="k">Reçu</div><div class="v in" id="wr"></div></div><div><div class="k">Reste</div><div class="v out" id="wo"></div></div></div>
+  <div class="bar"><i id="wb"></i></div><div class="k" id="wt"></div>
+  <button class="full" id="quick">✅ Versement d’aujourd’hui reçu</button></div>
+ <div class="card"><h2>Rentabilité de la moto</h2><div id="rent"></div></div>
+ <div class="card"><h2>Réserve pour les pannes</h2><div id="resv"></div></div>
+</section>
+
+<section id="s-rider" hidden>
+ <div class="card"><h2>Dette du livreur</h2><div id="debt"></div></div>
+ <div class="card"><h2>Calendrier (28 derniers jours)</h2>
+  <div class="note" style="margin:0 0 8px">Touche un jour pour changer : ⬜ vide → ✅ payé → ❌ impayé → 🛌 repos → 🔧 panne. « Payé » ajoute le versement automatiquement ; « impayé » s’ajoute à la dette.</div>
+  <div class="cal" id="cal"></div></div>
+ <div class="card"><h2>Contrats de livraison</h2>
+  <label>Client / contrat</label><input id="ctn">
+  <div class="row"><div><label>Montant reçu (FCFA)</label><input id="cta" type="number" inputmode="numeric"></div><div><label>Date</label><input id="ctd" type="date"></div></div>
+  <div class="note" id="cth"></div><button class="full" id="ctb">Enregistrer le contrat</button><div id="ctl"></div></div>
+ <div class="card"><h2>Infos du livreur</h2>
+  <label>Nom</label><input data-k="rider.name">
+  <div class="row"><div><label>Téléphone</label><input data-k="rider.tel" inputmode="tel"></div><div><label>Début</label><input type="date" data-k="rider.start"></div></div>
+  <label>Caution versée (FCFA)</label><input type="number" inputmode="numeric" data-k="rider.caution">
+  <label>Règles (qui paie quoi : amende, accident, carburant…)</label><textarea rows="3" data-k="rider.rules"></textarea></div>
+</section>
+
+<section id="s-tx" hidden>
+ <div class="card"><h2 id="fh">Ajouter une opération</h2>
+  <div class="tabs"><button id="te" class="e on">⬆ Entrée</button><button id="ts" class="s">⬇ Dépense</button></div>
+  <label>Catégorie</label><select id="cat"></select>
+  <div class="row"><div><label>Montant (FCFA)</label><input id="amt" type="number" inputmode="numeric" min="0"></div><div><label>Date</label><input id="date" type="date"></div></div>
+  <label>Mode de paiement</label><select id="pay"><option>Espèces</option><option>Wave</option><option>Orange Money</option><option>MTN Money</option><option>Moov Money</option></select>
+  <label>Note (facultatif)</label><input id="note">
+  <button class="full" id="add">Enregistrer</button><button class="full sec" id="cancel" hidden>Annuler la modification</button></div>
+ <div class="card"><h2>Historique <span class="k">(touche pour modifier)</span></h2><div id="list"></div></div>
+</section>
+
+<section id="s-care" hidden>
+ <div class="card"><h2>Vidange</h2><div id="oil"></div>
+  <div class="row"><div><label>Km actuel</label><input type="number" inputmode="numeric" data-k="km"></div><div><label>Km dernière vidange</label><input type="number" inputmode="numeric" data-k="oilKm"></div></div>
+  <label>Vidange tous les (km)</label><input type="number" inputmode="numeric" data-k="oilEvery"></div>
+ <div class="card"><h2>Échéances</h2><div id="due"></div>
+  <label>Fin d’assurance</label><input type="date" data-k="ins">
+  <label>Prochaine visite technique</label><input type="date" data-k="tech">
+  <label>Fin de vignette</label><input type="date" data-k="vign"></div>
+</section>
+
+<section id="s-bil" hidden>
+ <div class="card"><h2>6 derniers mois</h2><div class="k"><span class="in">■</span> entrées &nbsp;<span class="out">■</span> dépenses</div><div class="mb" id="mb"></div></div>
+ <div class="card"><h2>Dépenses par catégorie</h2><div class="cats" id="cats"></div></div>
+</section>
+
+<section id="s-set" hidden>
+ <div class="card"><h2>Cette moto</h2>
+  <label>Nom (ex : Moto 1)</label><input data-k="name">
+  <label>Prix d’achat (FCFA)</label><input type="number" inputmode="numeric" data-k="price">
+  <div class="row"><div><label>Versement / jour</label><input type="number" inputmode="numeric" data-k="rate"></div><div><label>Jours / semaine</label><input type="number" inputmode="numeric" min="1" max="7" data-k="days"></div></div>
+  <label>% de chaque versement mis en réserve pannes</label><input type="number" inputmode="numeric" data-k="res">
+  <button class="full sec" id="newb">+ Ajouter une autre moto</button></div>
+ <div class="card"><h2>Code secret</h2><input id="pin" type="password" inputmode="numeric" placeholder="4 chiffres (vide = aucun)"><div class="note">Protection simple contre un curieux sur ton téléphone.</div></div>
+ <div class="card"><h2>Sauvegarde</h2>
+  <div class="row"><button class="sec" id="bk">Sauvegarde</button><button class="sec" id="csv">CSV (Excel)</button></div>
+  <textarea id="box" rows="5" hidden></textarea>
+  <button class="full sec" id="rs" hidden>Restaurer depuis le texte collé</button>
+  <div class="note">Touche « Sauvegarde », copie tout le texte et garde-le dans tes notes ou WhatsApp. Pour restaurer, colle-le ici et touche « Restaurer ».</div>
+  <button class="full sec" id="reset">Tout effacer</button></div>
+</section>
+
+<section id="s-bikes" hidden>
+ <div class="card"><h2>Mes motos <span class="k">(touche pour choisir)</span></h2><div id="bl"></div><button class="full" id="newb2">+ Enregistrer une nouvelle moto</button></div>
+ <div class="card"><h2>Fiche de la moto choisie</h2>
+  <label>Nom</label><input data-k="name">
+  <div class="row"><div><label>Plaque</label><input data-k="plate"></div><div><label>Année</label><input data-k="year" inputmode="numeric"></div></div>
+  <label>Marque / modèle</label><input data-k="model">
+  <label>Mode d’exploitation</label><select data-k="mode"><option value="daily">Versement journalier</option><option value="contract">Contrats de livraison</option><option value="both">Les deux</option></select>
+  <label>% d’un contrat reversé au livreur</label><input type="number" inputmode="numeric" data-k="share">
+  <div class="note">Prix d’achat et versement/jour : onglet Réglages.</div>
+  <button class="full sec" id="delb">Supprimer cette moto</button></div>
+</section>
+
+<section id="s-cmp" hidden>
+ <div class="card"><h2>Quelle option rapporte le plus ?</h2>
+  <div class="note" style="margin:0 0 6px">A = location à versement fixe. B = contrat de livraison payé à toi, dont tu reverses une part au livreur. Montants par semaine.</div>
+  <div class="row"><div><label>Versement / jour (A)</label><input type="number" inputmode="numeric" data-k="cmp.rate"></div><div><label>Jours / semaine (A)</label><input type="number" inputmode="numeric" data-k="cmp.days"></div></div>
+  <label>Risque d’impayés (A) en %</label><input type="number" inputmode="numeric" data-k="cmp.risk">
+  <label>Revenu du contrat / semaine (B)</label><input type="number" inputmode="numeric" data-k="cmp.wk">
+  <div class="row"><div><label>% reversé au livreur (B)</label><input type="number" inputmode="numeric" data-k="cmp.share"></div><div><label>Carburant à ta charge (B)</label><input type="number" inputmode="numeric" data-k="cmp.fuel"></div></div>
+  <label>Entretien / semaine (A et B)</label><input type="number" inputmode="numeric" data-k="cmp.maint"></div>
+ <div class="card" id="cres"></div>
+</section>
+</main>
+<script>
+const KEY='suivi-moto-v2',$=i=>document.getElementById(i),uid=()=>Date.now()+Math.random();
+const NB=()=>({id:'m'+Date.now(),name:'Ma moto',price:0,rate:7000,days:5,res:10,plate:'',model:'',year:'',mode:'daily',share:60,cmp:{rate:7000,days:5,risk:10,wk:60000,share:60,fuel:10000,maint:3000},km:0,oilKm:0,oilEvery:3000,ins:'',tech:'',vign:'',rider:{name:'',tel:'',start:'',caution:0,rules:''}});
+let S={bikes:[NB()],cur:'',tx:[],dm:{},pin:''},type='in',edit=null,tab='home';
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r);else{const o=localStorage.getItem('suivi-moto-v1');if(o){const O=JSON.parse(o),b=NB();b.rate=O.rate||7000;b.days=O.days||5;S.bikes=[b];S.tx=(O.tx||[]).map(t=>({...t,b:b.id}))}}}catch(e){}
+S.bikes=S.bikes.map(b=>({...NB(),...b,cmp:{...NB().cmp,...(b.cmp||{})}}));
+if(!S.bikes.find(b=>b.id===S.cur))S.cur=S.bikes[0].id;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const B=()=>S.bikes.find(b=>b.id===S.cur),T=()=>S.tx.filter(t=>t.b===S.cur);
+const sum=(a,fn)=>a.reduce((s,t)=>s+fn(t),0),f=n=>Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g,' ')+' F';
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>iso(new Date());
+const dl=d=>Math.ceil((new Date(d)-new Date(today()))/864e5),fd=d=>d.split('-').reverse().join('/');
+const esc=s=>String(s||'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const CATS={in:['Versement du livreur','Paiement contrat','Remboursement dette','Autre entrée'],out:['Reversement livreur (contrat)','Assurance','Vidange','Réparation / pièces','Carburant','Papiers / taxes','Autre dépense']};
+const ORD=['','p','u','r','x'],IC={'':'⬜',p:'✅',u:'❌',r:'🛌',x:'🔧'};
+const TABS=[['home','🏠 Accueil'],['bikes','🏍️ Motos'],['rider','🧑 Livreur'],['tx','💰 Opérations'],['care','🔧 Entretien'],['cmp','⚖️ Comparer'],['bil','📊 Bilan'],['set','⚙️ Réglages']];
+$('nav').innerHTML=TABS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
+$('nav').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;show()}};
+function show(){TABS.forEach(t=>{$('s-'+t[0]).hidden=t[0]!==tab});$('nav').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab))}
+function setp(o,p,v){const k=p.split('.');while(k.length>1)o=o[k.shift()];o[k[0]]=v}
+function bind(){document.querySelectorAll('[data-k]').forEach(i=>{let o=B();for(const x of i.dataset.k.split('.'))o=o?.[x];i.value=o??'';i.onchange=()=>{setp(B(),i.dataset.k,i.type==='number'?(+i.value||0):i.value);save();render()}})}
+function setType(t){type=t;$('te').className='e'+(t=='in'?' on':'');$('ts').className='s'+(t=='out'?' on':'');$('cat').innerHTML=CATS[t].map(c=>`<option>${c}</option>`).join('')}
+$('te').onclick=()=>setType('in');$('ts').onclick=()=>setType('out');
+function mark(d,st){const k=S.cur+'|'+d;S.tx=S.tx.filter(t=>t.dk!==k);if(st)S.dm[k]=st;else delete S.dm[k];
+ if(st==='p')S.tx.push({id:uid(),b:S.cur,type:'in',cat:'Versement du livreur',amt:B().rate,date:d,pay:'Espèces',note:'',dk:k});save();render()}
+$('quick').onclick=()=>mark(today(),'p');
+function reset(){edit=null;$('fh').textContent='Ajouter une opération';$('add').textContent='Enregistrer';$('cancel').hidden=true;$('amt').value='';$('note').value='';$('date').value=today();setType(type)}
+$('cancel').onclick=reset;
+$('add').onclick=()=>{const a=+$('amt').value;if(!(a>0)){$('amt').focus();return}
+ const o={type,cat:$('cat').value,amt:a,date:$('date').value||today(),pay:$('pay').value,note:$('note').value.trim()};
+ if(edit){Object.assign(S.tx.find(t=>t.id===edit),o)}else S.tx.push({id:uid(),b:S.cur,...o});save();reset();render()};
+$('list').onclick=e=>{const el=e.target.closest('[data-i]');if(!el)return;const id=el.dataset.i,t=S.tx.find(x=>String(x.id)===id);
+ if(e.target.dataset.d){if(t.dk)delete S.dm[t.dk];S.tx=S.tx.filter(x=>x!==t&&!(t.ck&&x.ck===t.ck));save();render();return}
+ edit=t.id;setType(t.type);$('cat').value=t.cat;$('amt').value=t.amt;$('date').value=t.date;$('pay').value=t.pay||'Espèces';$('note').value=t.note||'';
+ $('fh').textContent='Modifier l’opération';$('add').textContent='Mettre à jour';$('cancel').hidden=false;scrollTo(0,0)};
+$('bsel').onchange=()=>{S.cur=$('bsel').value;save();render()};
+const addB=()=>{const n=prompt('Nom de la nouvelle moto ?');if(!n)return;const b=NB();b.name=n;S.bikes.push(b);S.cur=b.id;tab='bikes';save();render()};
+$('newb').onclick=$('newb2').onclick=addB;
+$('bl').onclick=e=>{const el=e.target.closest('[data-b]');if(el){S.cur=el.dataset.b;save();render()}};
+$('delb').onclick=()=>{if(S.bikes.length<2){alert('Garde au moins une moto.');return}if(confirm('Supprimer cette moto et toutes ses opérations ?')){const id=S.cur;S.bikes=S.bikes.filter(x=>x.id!==id);S.tx=S.tx.filter(t=>t.b!==id);Object.keys(S.dm).forEach(k=>{if(k.startsWith(id+'|'))delete S.dm[k]});S.cur=S.bikes[0].id;save();render()}};
+$('ctb').onclick=()=>{const a=+$('cta').value;if(!(a>0)){$('cta').focus();return}const b=B(),d=$('ctd').value||today(),n=$('ctn').value.trim(),ck=uid(),r=Math.round(a*b.share/100);S.tx.push({id:uid(),b:S.cur,type:'in',cat:'Paiement contrat',amt:a,date:d,pay:'Espèces',note:n,ck},{id:uid(),b:S.cur,type:'out',cat:'Reversement livreur (contrat)',amt:r,date:d,pay:'Espèces',note:n,ck});$('cta').value='';$('ctn').value='';save();render()};
+$('pin').onchange=()=>{S.pin=$('pin').value;save()};
+$('unl').onclick=()=>{if($('lpin').value===S.pin)$('lock').hidden=true;$('lpin').value=''};
+function box(t){$('box').hidden=false;$('rs').hidden=false;$('box').value=t;$('box').select();try{navigator.clipboard.writeText(t)}catch(e){}}
+$('bk').onclick=()=>box(JSON.stringify(S));
+$('csv').onclick=()=>{$('rs').hidden=true;$('box').hidden=false;$('box').value=['Date;Moto;Type;Catégorie;Montant;Paiement;Note',...S.tx.map(t=>[t.date,S.bikes.find(b=>b.id===t.b)?.name,t.type=='in'?'Entrée':'Dépense',t.cat,t.amt,t.pay||'',(t.note||'').replace(/;/g,',')].join(';'))].join('\n');$('box').select();try{navigator.clipboard.writeText($('box').value)}catch(e){}};
+$('rs').onclick=()=>{try{const o=JSON.parse($('box').value);if(!o.bikes||!o.tx)throw 0;if(confirm('Remplacer toutes les données actuelles ?')){S=o;save();location.reload()}}catch(e){alert('Texte de sauvegarde invalide.')}};
+$('reset').onclick=()=>{if(confirm('Effacer toutes les opérations ?')){S.tx=[];S.dm={};save();render()}};
+function render(){
+ const b=B(),tx=T(),ti=sum(tx.filter(t=>t.type=='in'),t=>t.amt),to=sum(tx.filter(t=>t.type=='out'),t=>t.amt),net=ti-to;
+ $('bsel').innerHTML=S.bikes.map(x=>`<option value="${x.id}"${x.id==S.cur?' selected':''}>${esc(x.name)}</option>`).join('');$('bsel').hidden=S.bikes.length<2;
+ $('tin').textContent=f(ti);$('tout').textContent=f(to);$('net').textContent=f(net);$('net').className='v '+(net>=0?'in':'out');
+ const d=new Date(),ws=new Date(d);ws.setDate(d.getDate()-(d.getDay()+6)%7);const w=iso(ws),goal=b.rate*b.days;
+ const rec=sum(tx.filter(t=>t.cat=='Versement du livreur'&&t.date>=w),t=>t.amt);
+ $('wg').textContent=f(goal);$('wr').textContent=f(rec);$('wo').textContent=f(Math.max(0,goal-rec));$('wb').style.width=Math.min(100,goal?rec/goal*100:0)+'%';
+ $('wt').textContent=rec>=goal?'✅ Objectif de la semaine atteint':Math.floor(rec/(b.rate||1))+' jour(s) payé(s) sur '+b.days;
+ // dette
+ const un=Object.keys(S.dm).filter(k=>k.startsWith(S.cur+'|')&&S.dm[k]=='u').length,rb=sum(tx.filter(t=>t.cat=='Remboursement dette'),t=>t.amt),debt=Math.max(0,un*b.rate-rb);
+ $('debt').innerHTML=`<div class="v ${debt?'out':'in'}">${debt?f(debt):'Aucune dette ✅'}</div><div class="k">${un} jour(s) impayé(s) × ${f(b.rate)} − ${f(rb)} déjà remboursé</div><div class="note">Quand il rembourse, ajoute une entrée « Remboursement dette ».</div>`;
+ let cal='';for(let i=27;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const k=iso(x),s=S.dm[S.cur+'|'+k]||'';cal+=`<button data-d="${k}"><span>${x.toLocaleDateString('fr-FR',{weekday:'
